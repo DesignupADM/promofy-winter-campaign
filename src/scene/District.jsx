@@ -11,9 +11,10 @@ import {
 } from './textures'
 import {
   ASSET_URLS, TREE, GATEWAY, STOREFRONTS, LAMPS, DECOR, BUILDINGS, TOWERS, RIDGES, PLINTHS, DRIFTS,
-  STRING_LIGHTS, TRAFFIC, VEHICLES, pointOnLoop, KIOSKS, STAR, ARCH,
+  STRING_LIGHTS, VEHICLES, KIOSKS, STAR, ARCH,
 } from './layout'
 import { loadModel, modelUrl } from './models'
+import { TRAFFIC, driveVehicle } from './traffic'
 import InstancedForest from './InstancedForest'
 import { PondShimmer, SnowMist } from './Atmosphere'
 
@@ -578,17 +579,11 @@ function StringLights() {
   )
 }
 
-/**
- * Street traffic: each vehicle rides the same closed loop (up the lane, once
- * around the aurora star, back down) with headlights, tail lights and a soft
- * pool of light travelling with it. `axis` says which local axis the model's
- * nose points along ('z' for cars, 'x' for the shuttle tram).
- */
-function Vehicle({ lib, index, spec }) {
+function Vehicle({ lib, spec }) {
   const ref = useRef(null)
   const entry = lib[modelUrl(spec.model)]
-  const sRef = useRef(TRAFFIC.length * spec.phase)
-  const halfLen = spec.axis === 'x' ? 2.35 : 2.06
+  const brakes = useRef([])
+  const halfLen = entry ? spec.height * entry.size[spec.axis] / (2 * entry.size.y) : 0
 
   const wrapper = useMemo(() => {
     if (!entry) return null
@@ -610,54 +605,46 @@ function Vehicle({ lib, index, spec }) {
     return g
   }, [entry, spec])
 
-  useFrame((state, delta) => {
-    const g = ref.current
-    if (!g) return
-    sRef.current = (sRef.current + spec.speed * Math.min(delta, 0.06)) % TRAFFIC.length
-    const p = pointOnLoop(TRAFFIC, sRef.current)
-    const bob = spec.axis === 'x' ? 0.008 : 0.014
-    g.position.set(p.x, p.y - 0.05 + Math.sin(state.clock.elapsedTime * 6.2 + index * 2.1) * bob, p.z)
-    g.rotation.y = spec.axis === 'x' ? p.rotY - Math.PI / 2 : p.rotY
+  useFrame(({ clock }) => {
+    if (!ref.current) return
+    const braking = driveVehicle(ref.current, clock.elapsedTime + TRAFFIC.duration * spec.phase)
+    for (const material of brakes.current) {
+      if (material) material.opacity = 0.5 + 0.48 * braking
+    }
   })
 
-  const along = spec.axis === 'x' ? 'x' : 'z'
-  const side = spec.axis === 'x' ? 'z' : 'x'
-  const light = (sign, dist, color, scale, opacity) => {
-    const pos = along === 'z' ? [sign * spec.lightHalf, spec.lightY, dist] : [dist, spec.lightY, sign * spec.lightHalf]
-    return { pos, color, scale, opacity }
-  }
-  const head = [light(-1, halfLen, '#ffe2a8', spec.axis === 'x' ? 1.15 : 1.35, 0.85), light(1, halfLen, '#ffe2a8', spec.axis === 'x' ? 1.15 : 1.35, 0.85)]
-  const tail = [light(-1, -halfLen - 0.05, '#ff4d7d', 0.8, 0.75), light(1, -halfLen - 0.05, '#ff4d7d', 0.8, 0.75)]
-  const glow = spec.axis === 'x' ? [0, spec.lightY + 0.1, 0] : [0, 0.95, 0.5]
-  const poolA = spec.axis === 'x' ? [0, 0.1, 0.2] : [0, 0.1, 0.3]
-  const poolB = spec.axis === 'x' ? [halfLen + 0.9, 0.11, 0] : [0, 0.11, halfLen + 0.85]
+  if (!wrapper) return null
+  const shuttle = spec.axis === 'x'
+  const headSize = shuttle ? 1.05 : 1.16
+  const forward = halfLen + 0.9
 
   return (
     <group ref={ref}>
-      {wrapper && <primitive object={wrapper} />}
-      {head.map((l, i) => (
-        <sprite key={`h${i}`} position={l.pos} scale={[l.scale, l.scale, 1]}>
-          <spriteMaterial map={glowTexture()} color={l.color} transparent opacity={l.opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
-        </sprite>
+      {/* Normalize both models to +Z so steering, shadows and lights use one frame. */}
+      <primitive object={wrapper} rotation-y={shuttle ? -Math.PI / 2 : 0} />
+      <mesh geometry={POOL_GEO} rotation-x={-Math.PI / 2} position-y={0.04} scale={[shuttle ? 3.6 : 3.2, halfLen * 2.8, 1]}>
+        <meshBasicMaterial map={glowTexture()} color="#150d32" transparent opacity={0.78} depthWrite={false} />
+      </mesh>
+      {[-1, 1].map((sign, i) => (
+        <group key={sign} position={[sign * spec.lightHalf, spec.lightY, 0]}>
+          <sprite position-z={halfLen + 0.03} scale={[headSize, headSize, 1]}>
+            <spriteMaterial map={glowTexture()} color="#ffe2a8" transparent opacity={0.82} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </sprite>
+          <sprite position-z={-halfLen - 0.05} scale={[0.86, 0.86, 1]}>
+            <spriteMaterial ref={m => { brakes.current[i] = m }} map={glowTexture()} color="#ff4059" transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+          </sprite>
+        </group>
       ))}
-      {tail.map((l, i) => (
-        <sprite key={`t${i}`} position={l.pos} scale={[l.scale, l.scale, 1]}>
-          <spriteMaterial map={glowTexture()} color={l.color} transparent opacity={l.opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
-        </sprite>
-      ))}
-      {spec.axis === 'x' && (
-        <sprite position={glow} scale={[4.4, 3.0, 1]}>
+      {shuttle && (
+        <sprite position={[0, spec.lightY + 0.1, 0]} scale={[4.4, 3.0, 1]}>
           <spriteMaterial map={glowTexture()} color="#bfe6ff" transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} />
         </sprite>
       )}
-      {/* soft pool of light travelling with the vehicle */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={poolA} scale={[spec.pool[0], spec.pool[1], 1]}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={glowTexture()} color="#ffcf8a" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <mesh geometry={POOL_GEO} rotation-x={-Math.PI / 2} position-y={0.08} scale={[spec.pool[0], spec.pool[1], 1]}>
+        <meshBasicMaterial map={glowTexture()} color="#ffcf8a" transparent opacity={0.14} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={poolB} scale={[spec.axis === 'x' ? spec.pool[1] * 0.85 : 3.8, spec.axis === 'x' ? spec.pool[0] : 5, 1]}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={glowTexture()} color={spec.axis === 'x' ? '#cfeaff' : '#ffe6ba'} transparent opacity={0.34} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <mesh geometry={POOL_GEO} rotation-x={-Math.PI / 2} position={[0, 0.1, forward]} scale={[shuttle ? 4.7 : 3.8, 5, 1]}>
+        <meshBasicMaterial map={glowTexture()} color={shuttle ? '#cfeaff' : '#ffe6ba'} transparent opacity={0.34} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
     </group>
   )
@@ -667,7 +654,7 @@ function Traffic({ lib }) {
   return (
     <group>
       {VEHICLES.map((spec, i) => (
-        <Vehicle key={`${spec.model}-${i}`} lib={lib} index={i} spec={spec} />
+        <Vehicle key={`${spec.model}-${i}`} lib={lib} spec={spec} />
       ))}
     </group>
   )

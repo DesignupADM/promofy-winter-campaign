@@ -1,8 +1,8 @@
-import * as THREE from 'three'
+import { ROUNDABOUT } from './traffic'
 import { DESTINATIONS, STORE_SCALE } from '../data/district'
 import {
   PLAZA, TERRACE_Y, POND, UPPER_SQUARE, SITES, GATEWAY as GATE_SITE,
-  groundY, streetAt, streetAtZ, streetSideAtZ, nearestStreet, smoothstep,
+  groundY, streetAtZ, streetSideAtZ, nearestStreet, smoothstep,
 } from '../data/village'
 import { mulberry32 } from './textures'
 import { modelUrl } from './models'
@@ -139,9 +139,6 @@ export const KIOSKS = [
 
 /** Aurora star monument - planted on the frozen pond like a north star on the ice. */
 export const STAR = { x: POND.x, z: POND.z, rotY: 0.3, scale: 1.7, y: -0.6 }
-
-/** Roundabout island in the middle of the upper square (the lane circles this grand planter). */
-export const ROUNDABOUT = { x: 2.4, z: -28.0, r: 2.75 }
 
 /** Lit promenade arch across the top of the ramp, welcoming visitors to the square. */
 function buildArch() {
@@ -577,96 +574,12 @@ export const DRIFTS = [
 /* Street life paths                                                 */
 /* ---------------------------------------------------------------- */
 
-/**
- * Closed driving loop: up the right-hand lane, once around the star monument
- * on the upper square, then back down the left-hand lane.
- */
-function buildTrafficLoop() {
-  const pts = []
-  const sStart = streetAtZ(52.5).s
-  const sTopIn = streetAtZ(-23.9).s
-  const sTopOut = streetAtZ(-22.6).s
-  const gap = 1.5
-  const push = (p, off) => {
-    const x = p.x + p.rx * off
-    const z = p.z + p.rz * off
-    pts.push(new THREE.Vector3(x, groundY(x, z) + 0.14, z))
-  }
-  for (let s = sStart; s < sTopIn; s += 3.2) push(streetAt(s), gap)
-  const inP = streetAt(sTopIn)
-  push(inP, gap)
-  const outP = streetAt(sTopOut)
-  const outX = outP.x - outP.rx * gap
-  const outZ = outP.z - outP.rz * gap
-  const nEndX = inP.x + inP.rx * gap
-  const nEndZ = inP.z + inP.rz * gap
-  // roundabout around the grand planter in the middle of the square
-  const R = ROUNDABOUT.r
-  const a0 = Math.atan2(nEndX - ROUNDABOUT.x, nEndZ - ROUNDABOUT.z)
-  let a1 = Math.atan2(outX - ROUNDABOUT.x, outZ - ROUNDABOUT.z)
-  while (a1 <= a0) a1 += Math.PI * 2
-  const arcSteps = 11
-  for (let k = 0; k <= arcSteps; k++) {
-    const a = a0 + (a1 - a0) * (k / arcSteps)
-    const x = ROUNDABOUT.x + Math.sin(a) * R
-    const z = ROUNDABOUT.z + Math.cos(a) * R
-    pts.push(new THREE.Vector3(x, groundY(x, z) + 0.14, z))
-  }
-  for (let s = sTopOut - 2.4; s > sStart; s -= 3.2) push(streetAt(s), -gap)
-  // wide turn off the southern approach, mostly outside the overview frame
-  for (const [x, z] of [[17.4, 53.6], [18.6, 56.6], [16.6, 58.8], [13.8, 57.0], [14.9, 53.4]]) {
-    pts.push(new THREE.Vector3(x, groundY(x, z) + 0.14, z))
-  }
-  const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal')
-  const N = 320
-  const raw = curve.getSpacedPoints(N)
-  const samples = []
-  let s = 0
-  for (let i = 0; i < N; i++) {
-    const p = raw[i]
-    if (i > 0) s += p.distanceTo(raw[i - 1])
-    samples.push({ x: p.x, y: p.y, z: p.z, s })
-  }
-  const total = s + raw[N].distanceTo(raw[N - 1])
-  for (let i = 0; i < N; i++) {
-    const a = samples[(i - 1 + N) % N]
-    const b = samples[(i + 1) % N]
-    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1
-    samples[i].tx = (b.x - a.x) / len
-    samples[i].tz = (b.z - a.z) / len
-  }
-  return { samples, length: total, count: N }
-}
-
-export const TRAFFIC = buildTrafficLoop()
-
 /** Vehicles sharing the loop: two sedans and the festive shuttle tram. */
 export const VEHICLES = [
-  { model: 'car-sedan-01', height: 1.42, axis: 'z', speed: 2.9, phase: 0.05, tint: null, lightY: 0.58, lightHalf: 0.5, pool: [4.2, 6.4] },
-  { model: 'festive-shuttle-tram', height: 2.15, axis: 'x', speed: 2.9, phase: 0.39, tint: null, lightY: 0.82, lightHalf: 0.55, pool: [5.2, 5.6] },
-  { model: 'car-sedan-01', height: 1.42, axis: 'z', speed: 2.9, phase: 0.72, tint: '#d6e8ff', lightY: 0.58, lightHalf: 0.5, pool: [4.2, 6.4] },
+  { model: 'car-sedan-01', height: 1.42, axis: 'z', phase: 0.05, tint: null, lightY: 0.72, lightHalf: 0.61, pool: [4.2, 6.4] },
+  { model: 'festive-shuttle-tram', height: 2.15, axis: 'x', phase: 0.39, tint: null, lightY: 0.82, lightHalf: 0.55, pool: [5.2, 5.6] },
+  { model: 'car-sedan-01', height: 1.42, axis: 'z', phase: 0.72, tint: '#d6e8ff', lightY: 0.72, lightHalf: 0.61, pool: [4.2, 6.4] },
 ]
-
-/** Interpolated point + heading on a closed loop at arclength s. */
-export function pointOnLoop(loop, s) {
-  const total = loop.length
-  const sc = ((s % total) + total) % total
-  const f = (sc / total) * loop.count
-  const i = Math.floor(f) % loop.count
-  const j = (i + 1) % loop.count
-  const u = f - Math.floor(f)
-  const a = loop.samples[i]
-  const b = loop.samples[j]
-  const tx = a.tx + (b.tx - a.tx) * u
-  const tz = a.tz + (b.tz - a.tz) * u
-  const len = Math.hypot(tx, tz) || 1
-  return {
-    x: a.x + (b.x - a.x) * u,
-    y: a.y + (b.y - a.y) * u,
-    z: a.z + (b.z - a.z) * u,
-    rotY: Math.atan2(tx / len, tz / len),
-  }
-}
 
 /* ---------------------------------------------------------------- */
 /* Accent lights for the scene (position, colour, intensity)         */
