@@ -1,0 +1,9 @@
+Drop the free threejsassets.com GLB files listed in src/scene/cityAssets.js
+in this folder (filenames must match the manifest, e.g. apartment-block-01.glb),
+or run:  TJA_API_KEY=<key> bash scripts/get-city-assets.sh
+
+Catalog: https://threejsassets.com/assets/free
+License: Free Asset License (commercial use, no attribution, no redistribution
+of the raw files) - https://threejsassets.com/license
+
+With no files present the app uses the fully procedural city instead.
