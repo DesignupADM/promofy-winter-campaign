@@ -41,8 +41,6 @@ export const DESTINATIONS = [
     description:
       'The high street curls past the plaza and every storefront faces the fir. Meet under the eleven-metre Promofy tree, follow the trail of ribboned gifts and watch the snow glow in neon.',
     features: ['Eleven-metre Promofy fir', 'Golden gift trail', 'Snowfall every evening'],
-    cta: 'Claim a plaza gift',
-    promoCode: 'DEMO-PLAZA-25',
     accent: '#ffd166',
     icon: '/opt/icons/christmas-tree.webp',
     photo: '/opt/scenes/harbor-960.webp',
@@ -58,7 +56,6 @@ export const DESTINATIONS = [
     description:
       'The Spark Portal is where every visit begins. Scan, tap and a bolt of instant rewards shoots back - made for onboarding queues, event check-ins and surprise drops.',
     features: ['Instant reward drops', 'QR & NFC check-in', 'Bolt streaks and bonus spins'],
-    cta: 'Book a meeting',
     accent: '#3ee6c4',
     icon: '/opt/icons/spark-portal.webp',
     theta: 30,
@@ -76,7 +73,6 @@ export const DESTINATIONS = [
     description:
       'Promofy’s Game Studio turns any campaign into a shelf of instant-play games. Flip matching cards, chase daily missions and climb seasonal leaderboards - no download required.',
     features: ['Matching cards & daily missions', 'New game drops every week', 'Winter tournament series'],
-    cta: 'Book a meeting',
     accent: '#ff6fb5',
     icon: '/opt/icons/matching-cards.webp',
     theta: 90,
@@ -94,8 +90,6 @@ export const DESTINATIONS = [
     description:
       'The AI Lab is Promofy’s brain. The AI Suite studies how your audience plays, then suggests rewards, timing and creative on the fly - so every promotion lands sharper than the last.',
     features: ['AI Suite co-pilot', 'Self-tuning reward engine', 'Instant creative generation'],
-    cta: 'Meet the AI Suite',
-    promoCode: 'DEMO-AI-25',
     accent: '#8ab4ff',
     icon: '/opt/icons/ai-orb.webp',
     theta: 150,
@@ -113,7 +107,6 @@ export const DESTINATIONS = [
     description:
       'Every spin, tap and prediction feeds the vault. When the dial hits, the lid cracks open and coins, gems and milestone bonuses spill out for everyone who chipped in.',
     features: ['Live growing jackpot', 'Vault dial & milestone drops', 'Community prize draws'],
-    cta: 'Book a meeting',
     accent: '#ff9d3f',
     icon: '/opt/icons/jackpot-chest.webp',
     theta: 210,
@@ -131,7 +124,6 @@ export const DESTINATIONS = [
     description:
       'The Arcade is the engine room of fun: a prize wheel, daily missions, reward coins and rare gems - the full gamification suite stacked into one glowing cabinet.',
     features: ['Reward wheel & daily missions', 'Coins, gems and gift drops', 'Streaks and leaderboards'],
-    cta: 'Book a meeting',
     accent: '#b07cff',
     icon: '/opt/icons/arcade-machine.webp',
     theta: 270,
@@ -149,7 +141,6 @@ export const DESTINATIONS = [
     description:
       'The stadium is Promofy’s free-to-play sports desk. Call the match results, collect points for every correct pick and trade them for club rewards before the final whistle.',
     features: ['Match-day predictions', 'Stadium leaderboards', 'Season reward passes'],
-    cta: 'Book a meeting',
     accent: '#7be36b',
     icon: '/opt/icons/sports-stadium.webp',
     theta: 330,

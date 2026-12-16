@@ -50,7 +50,6 @@ export default function App() {
   const [snow, setSnow] = useState(
     () => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
-  const [copied, setCopied] = useState(false)
   const [progress, setProgress] = useState(0)
   const [loaded, setLoaded] = useState(false)
   const [introMounted, setIntroMounted] = useState(true)
@@ -59,7 +58,6 @@ export default function App() {
 
   const select = useCallback((id) => {
     setTour(false)
-    setCopied(false)
     setSelected(id)
   }, [])
 
@@ -67,7 +65,6 @@ export default function App() {
     setTravellingTo(id)
     setSelected(id)
     setArrived(null)
-    setCopied(false)
   }, [])
 
   const handleArrive = useCallback((id) => {
@@ -85,14 +82,6 @@ export default function App() {
   const handleLoaded = useCallback(() => {
     setProgress(1)
     setLoaded(true)
-  }, [])
-
-  const copyPromo = useCallback(async (code) => {
-    try {
-      await navigator.clipboard.writeText(code)
-    } catch { /* clipboard unavailable - the code is shown on the button */ }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2600)
   }, [])
 
   useEffect(() => {
@@ -233,21 +222,8 @@ export default function App() {
                 <li key={f}><span aria-hidden="true">✦</span>{f}</li>
               ))}
             </ul>
-            {Game ? (
-              <>
-                <MeetingLink>{dest.cta}</MeetingLink>
-                <p className="card-note">Meet the Promofy team for a live demo.</p>
-              </>
-            ) : (
-              <>
-                <button type="button" className="cta-btn card-cta" onClick={() => copyPromo(dest.promoCode)}>
-                  {copied ? `Copied · ${dest.promoCode}` : dest.cta}
-                </button>
-                <p className="card-note">
-                  Tap to copy a demo code - not redeemable. Press Esc for overview.
-                </p>
-              </>
-            )}
+            <MeetingLink>Book a meeting</MeetingLink>
+            <p className="card-note">Meet the Promofy team for a live demo.</p>
           </div>
         </aside>
       )}
