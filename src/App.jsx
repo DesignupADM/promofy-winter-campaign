@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import ArcadeWheel from './ArcadeWheel'
+import GameStudio from './GameStudio'
+import Jackpot from './Jackpot'
+import SparkScratch from './SparkScratch'
+import SportGame from './SportGame'
+import { MeetingLink } from './GameCard'
 import Scene from './scene/Scene'
 import AiStudio from './AiStudio'
 import { DESTINATIONS, byId } from './data/district'
+
+const games = { studio: GameStudio, spark: SparkScratch, arcade: ArcadeWheel, sport: SportGame, jackpot: Jackpot }
 
 const SnowIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
@@ -108,6 +116,7 @@ export default function App() {
   }, [loaded])
 
   const dest = arrived ? byId(arrived) : null
+  const Game = games[dest?.id]
   const travellingDest = travellingTo ? byId(travellingTo) : null
   const showWelcome = arrived === 'overview' && !travellingTo && loaded
   const pct = Math.round(progress * 100)
@@ -193,6 +202,8 @@ export default function App() {
         </div>
       )}
 
+      {Game && <Game stopTour={() => setTour(false)} />}
+
       {dest && (
         <aside className="product-card" key={dest.id} style={{ '--accent': dest.accent }} aria-label={dest.name}>
           <button
@@ -222,12 +233,21 @@ export default function App() {
                 <li key={f}><span aria-hidden="true">✦</span>{f}</li>
               ))}
             </ul>
-            <button type="button" className="cta-btn card-cta" onClick={() => copyPromo(dest.promoCode)}>
-              {copied ? `Copied · ${dest.promoCode}` : dest.cta}
-            </button>
-            <p className="card-note">
-              Tap to copy a demo code - not redeemable. Press Esc for overview.
-            </p>
+            {Game ? (
+              <>
+                <MeetingLink>{dest.cta}</MeetingLink>
+                <p className="card-note">Meet the Promofy team for a live demo.</p>
+              </>
+            ) : (
+              <>
+                <button type="button" className="cta-btn card-cta" onClick={() => copyPromo(dest.promoCode)}>
+                  {copied ? `Copied · ${dest.promoCode}` : dest.cta}
+                </button>
+                <p className="card-note">
+                  Tap to copy a demo code - not redeemable. Press Esc for overview.
+                </p>
+              </>
+            )}
           </div>
         </aside>
       )}

@@ -23,7 +23,8 @@ function framing(id, width, height, minimized = false) {
   const span = plaza ? 22 : id === 'sport' ? 19 : 17
   // Match the chat panel breakpoints, keeping a minimum window for the lab.
   const chat = id === 'ai' && !mobile && !minimized
-  const left = chat ? (width <= 900 ? 320 : width <= 1120 ? 360 : 408) : 0
+  const game = ['studio', 'spark', 'jackpot', 'sport', 'arcade'].includes(id) && width >= 1024 && height > 560
+  const left = game ? 360 : chat ? (width <= 900 ? 320 : width <= 1120 ? 360 : 408) : 0
   const usableWidth = mobile ? width : Math.max(width - 416 - left, width * 0.27)
   const usableHeight = mobile ? Math.max(100, height * 0.48 - 144) : height - 160
   const verticalSpan = plaza ? 15 : ['spark', 'ai', 'arcade', 'jackpot'].includes(id) ? 13.5 : 12

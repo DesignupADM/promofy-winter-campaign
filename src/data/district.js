@@ -58,8 +58,7 @@ export const DESTINATIONS = [
     description:
       'The Spark Portal is where every visit begins. Scan, tap and a bolt of instant rewards shoots back - made for onboarding queues, event check-ins and surprise drops.',
     features: ['Instant reward drops', 'QR & NFC check-in', 'Bolt streaks and bonus spins'],
-    cta: 'Open the portal',
-    promoCode: 'DEMO-SPARK-25',
+    cta: 'Book a meeting',
     accent: '#3ee6c4',
     icon: '/opt/icons/spark-portal.webp',
     theta: 30,
@@ -77,8 +76,7 @@ export const DESTINATIONS = [
     description:
       'Promofy’s Game Studio turns any campaign into a shelf of instant-play games. Flip matching cards, chase daily missions and climb seasonal leaderboards - no download required.',
     features: ['Matching cards & daily missions', 'New game drops every week', 'Winter tournament series'],
-    cta: 'Play a demo round',
-    promoCode: 'DEMO-STUDIO-25',
+    cta: 'Book a meeting',
     accent: '#ff6fb5',
     icon: '/opt/icons/matching-cards.webp',
     theta: 90,
@@ -115,8 +113,7 @@ export const DESTINATIONS = [
     description:
       'Every spin, tap and prediction feeds the vault. When the dial hits, the lid cracks open and coins, gems and milestone bonuses spill out for everyone who chipped in.',
     features: ['Live growing jackpot', 'Vault dial & milestone drops', 'Community prize draws'],
-    cta: 'Peek inside the vault',
-    promoCode: 'DEMO-JACKPOT-25',
+    cta: 'Book a meeting',
     accent: '#ff9d3f',
     icon: '/opt/icons/jackpot-chest.webp',
     theta: 210,
@@ -134,8 +131,7 @@ export const DESTINATIONS = [
     description:
       'The Arcade is the engine room of fun: a prize wheel, daily missions, reward coins and rare gems - the full gamification suite stacked into one glowing cabinet.',
     features: ['Reward wheel & daily missions', 'Coins, gems and gift drops', 'Streaks and leaderboards'],
-    cta: 'Spin the wheel',
-    promoCode: 'DEMO-ARCADE-30',
+    cta: 'Book a meeting',
     accent: '#b07cff',
     icon: '/opt/icons/arcade-machine.webp',
     theta: 270,
@@ -153,8 +149,7 @@ export const DESTINATIONS = [
     description:
       'The stadium is Promofy’s free-to-play sports desk. Call the match results, collect points for every correct pick and trade them for club rewards before the final whistle.',
     features: ['Match-day predictions', 'Stadium leaderboards', 'Season reward passes'],
-    cta: 'Make your picks',
-    promoCode: 'DEMO-SPORT-25',
+    cta: 'Book a meeting',
     accent: '#7be36b',
     icon: '/opt/icons/sports-stadium.webp',
     theta: 330,

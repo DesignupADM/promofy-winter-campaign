@@ -1,0 +1,46 @@
+.vault-game.spark-game {
+  border-color: #69ffe29c;
+  background: radial-gradient(ellipse at 50% 0, #165769, transparent 70%), linear-gradient(#291349fa, #0d0623fa);
+}
+.spark-game .vault-kicker { color: #97ffe9; }
+.scratch-message { font-size: 15px; margin: 8px 0 13px; }
+.scratch-ticket {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, clamp(192px, 100dvh - 452px, 280px));
+  margin: auto;
+  padding: 6px;
+  border-radius: 19px;
+  background: #351355;
+  border: 2px solid #ffdc84;
+  box-shadow: 0 4px 0 #ac5a34, 0 0 20px #ffc85742;
+  user-select: none;
+  touch-action: none;
+}
+.scratch-ticket button {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 0;
+  background: linear-gradient(#fff9ee, #e0ceff);
+  border: 3px solid #351355;
+  border-radius: 15px;
+  overflow: hidden;
+  color: #361859;
+  font-size: 14px;
+}
+.scratch-ticket button:focus-visible { outline-offset: -3px; }
+.scratch-ticket button > * { pointer-events: none; }
+.scratch-ticket svg { height: clamp(32px, 5dvh, 48px); }
+.scratch-ticket canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scratch-ticket canvas[hidden] { display: none; }
+.scratch-ticket button.winning {
+  background: linear-gradient(#fffbbd, #ffca54);
+  box-shadow: inset 0 0 0 3px #fff4a8, 0 0 10px #ffc75999;
+}
+.spark-game:has(.vault-burst) .scratch-message { color: #ffdd88; }
+.spark-game .vault-burst { z-index: 1; }
+.scratch-actions { margin-top: 15px; min-height: 82px; display: grid; align-content: center; }
+.scratch-actions small { margin-bottom: 8px; color: #c4f9f1; }

@@ -1,0 +1,101 @@
+.meeting-link { text-decoration: none; }
+.vault-launch, .vault-game .vault-close { display: none; }
+.vault-game {
+  position: absolute;
+  z-index: 17;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 336px;
+  max-height: calc(100dvh - 170px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #ffc37980;
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 0, #692b80, transparent 63%), linear-gradient(#291047f7, #100722fa);
+  box-shadow: inset 0 1px 0 #fff3, 0 24px 60px #08031c88;
+  text-align: center;
+}
+.vault-kicker { color: #ffdb91; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .16em; }
+.vault-game h2 { font-size: 32px; margin: 4px 0 8px; line-height: 1.1; }
+.vault-balance { display: inline-flex; gap: 6px; align-items: center; padding: 3px 14px; background: #10042080; border-radius: 18px; font-size: 14px; font-weight: 700; color: #ffe2a1; }
+.vault-balance img { width: 26px; height: 26px; }
+.vault-machine {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: #260c45;
+  border: 3px solid #ffc061;
+  border-radius: 19px;
+  box-shadow: inset 0 0 0 2px #a84c26, 0 4px 0 #a94b38, 0 0 21px #ff8c3366;
+  padding: 8px;
+  margin: 15px 0 18px;
+}
+.vault-reel { height: clamp(68px, 11dvh, 94px); overflow: hidden; border-radius: 10px; background: linear-gradient(#c4a4ed, #fff5fa 32%, #fff8f1 65%, #d2a4e7); }
+.vault-strip { height: 100%; }
+.vault-strip img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.spinning .vault-strip { animation: vaultRoll var(--duration) cubic-bezier(.36,.03,.13,1) both; }
+@keyframes vaultRoll {
+  0% { transform: translateY(0); }
+  88% { transform: translateY(-606%); }
+  100% { transform: translateY(-600%); }
+}
+.vault-machine.won { box-shadow: 0 0 28px #ffbf52aa, 0 0 0 3px #fff3aa; }
+.won .vault-strip img { animation: vaultPop .55s ease-out; }
+@keyframes vaultPop { 50% { transform: scale(1.16); } }
+.vault-prizes { display: flex; gap: 6px; }
+.vault-prizes div { flex: 1; background: #ffffff0b; border: 1px solid #ffffff20; padding: 7px 0; border-radius: 12px; font-weight: 700; color: #dabef8; }
+.vault-prizes small { display: block; font-size: 11px; font-weight: 500; margin-bottom: 2px; }
+.vault-prizes .next { background: #ffb13e1c; border-color: #ffbf61; color: #ffda84; }
+.vault-prizes .earned { color: #82f2d5; border-color: #50cdb749; }
+.vault-result { font-size: 14px; line-height: 1.4; margin: 14px 0; }
+.vault-spin[aria-disabled=true] { cursor: wait; filter: saturate(.5); }
+.vault-replay { background: transparent; border: none; padding: 12px 12px 2px; font-size: 13px; text-decoration: underline; }
+@media (max-width: 1023px), (max-height: 560px) {
+  .vault-launch {
+    position: absolute; z-index: 17; left: 18px; top: 76px;
+    display: flex; align-items: center; gap: 8px; padding: 4px 15px 4px 6px;
+    font-weight: 700; font-size: 14px; background: #281247f5;
+    border: 1px solid #ffcd72; border-radius: 30px; box-shadow: 0 6px 22px #18062d88;
+  }
+  .vault-launch img { width: 38px; height: 38px; }
+  .vault-launch span { color: #ffcd72; font-size: 22px; }
+  .vault-game { display: none; left: 12px; max-width: calc(100vw - 24px); }
+  .vault-game.is-open { display: block; }
+  .vault-game .vault-close { display: grid; }
+  .vault-launch[aria-expanded=true] { display: none; }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  .vault-game.is-open ~ .product-card { display: none; }
+  .vault-game { left: 50%; top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-height: calc(100dvh - 145px - env(safe-area-inset-bottom)); }
+  .vault-launch { left: 12px; top: 65px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinning .vault-strip, .won .vault-strip img { animation: none; }
+}
+.vault-kicker::before, .vault-kicker::after {
+  content: "";
+  display: inline-block;
+  margin: 0 10px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.vault-burst { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .vault-burst i {
+    position: absolute;
+    top: -18px;
+    width: 11px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(120deg, #fff5b4, #ffae25);
+    border: 2px solid #ffdf71;
+    animation: vaultRain 1.45s ease-in both;
+  }
+  .vault-burst i:nth-child(odd) { animation-duration: 1.1s; }
+  @keyframes vaultRain {
+    to { transform: translateY(490px) rotate(220deg) rotateY(540deg); opacity: 0; }
+  }
+}

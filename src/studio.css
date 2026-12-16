@@ -1,0 +1,66 @@
+.vault-game.studio-panel {
+  background: radial-gradient(ellipse at 50% 0, #762967, transparent 70%), linear-gradient(#2c114efa, #100722fa);
+  border-color: #ff9acf8c;
+}
+.studio-panel .vault-kicker { color: #ffcae5; }
+.studio-back {
+  display: block;
+  background: transparent;
+  border: none;
+  padding: 5px 8px;
+  margin: -4px 0 8px -8px;
+  color: #ffe2f2;
+  font-size: 14px;
+  font-weight: 600;
+}
+.studio-list { display: grid; gap: 8px; margin-top: 18px; }
+.studio-list button {
+  display: grid;
+  grid-template-columns: 46px 1fr 10px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid #ffd5ef38;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #ffffff1a, #ffffff08);
+  padding: 8px 12px 8px 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.studio-list button:hover, .studio-grid button:hover:not([aria-disabled=true]) {
+  border-color: #ffaad8;
+  background-color: #ff77bf29;
+}
+.studio-list small { display: block; color: #e6d6f4; font-weight: 400; font-size: 12px; margin-top: 3px; }
+.studio-list span:last-child { color: #ffb6db; font-size: 23px; }
+.studio-list img { width: 46px; }
+.studio-setup { padding: 24px 0 12px; }
+.studio-setup img { width: 120px; }
+.studio-setup p, .studio-score { color: #e8d6f7; font-size: 14px; }
+.studio-progress { height: 5px; background: #ffffff20; border-radius: 6px; overflow: hidden; margin: 20px 10%; }
+.studio-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #c594ff, #ff74bf, #ffcd7c);
+  animation: studioLoad 1.8s ease-in-out both;
+}
+@keyframes studioLoad { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.studio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.studio-grid button {
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #9141ac, #471f86);
+  border: 1px solid #ffacd8aa;
+  box-shadow: inset 0 0 0 4px #38145666;
+  border-radius: 15px;
+  color: #ffcfea;
+  font-size: 30px;
+  font-weight: 800;
+  padding: 9px;
+}
+.studio-grid .matched { border-color: var(--cyan); background: #12636475; }
+.studio-grid img { display: block; width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-progress::after { animation: none; }
+}

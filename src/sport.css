@@ -1,0 +1,40 @@
+.vault-game.sport-game {
+  border-color: #83fbc681;
+  background: radial-gradient(ellipse at 50% 0, #125360, transparent 64%), linear-gradient(#1b1745fa, #0d0826fa);
+}
+.sport-game .vault-kicker, .match-score small { color: #95ffd7; }
+.match-meta { color: #d3ecf2; font-size: 13px; }
+.match-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 18px 4px;
+  margin: 16px 0 12px;
+  background: repeating-linear-gradient(90deg, #ffffff05 0 10%, transparent 10% 20%), #091a31b0;
+  border: 1px solid #97ffde44;
+  border-radius: 17px;
+}
+.match-team { display: grid; justify-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.match-team svg { filter: drop-shadow(0 4px 6px #06062280); }
+.match-score { display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.match-score small { text-transform: uppercase; font-weight: 700; font-size: 10px; letter-spacing: .12em; }
+.match-score strong { font-size: 26px; }
+.match-time { position: absolute; bottom: 0; width: 100%; height: 3px; background: #64eabe; transform-origin: left; }
+.match-picks { display: flex; gap: 6px; }
+.match-picks button {
+  flex: 1;
+  background: #ffffff0a;
+  border: 1px solid #ffffff36;
+  padding: 9px 0;
+  color: #fff;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.match-picks small { display: block; font-weight: 500; margin-bottom: 2px; }
+.match-picks button:hover:enabled, .match-picks button[aria-pressed=true] { border-color: #8dfdda; color: #97ffde; background: #22626088; }
+.match-picks button.correct { color: #082438; background: #93fdd5; }
+.match-picks button:disabled, .sport-game .match-submit:disabled { cursor: default; }
+.sport-game .match-submit:disabled { background: #ffffff15; color: #d2c9e7; box-shadow: none; transform: none; }

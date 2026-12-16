@@ -1,0 +1,39 @@
+.vault-game.arcade-wheel {
+  background: radial-gradient(ellipse at 50% 35%, #7931b6, transparent 68%), linear-gradient(#321058fa, #0d0623fa);
+}
+.wheel-frame {
+  position: relative;
+  width: min(94%, clamp(148px, 100dvh - 455px, 254px));
+  margin: 20px auto 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 0 #942f58, 0 0 12px #fb659e66;
+}
+/* Clip only the rotating square, leaving the pointer and rim shadow outside. */
+.wheel-viewport { overflow: clip; border-radius: 50%; }
+.wheel-viewport svg { display: block; width: 100%; transform-origin: center; }
+.wheel-pin {
+  position: absolute;
+  left: 43%;
+  width: 14%;
+  height: 15%;
+  top: -4%;
+  background: linear-gradient(90deg, #f39825, #fff4aa 48%, #ffa728);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.wheel-hub {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  border: 3px solid #ffdc84;
+  background: radial-gradient(#4b216e, #14072e);
+  box-shadow: 0 3px 8px #17053099;
+  display: grid;
+  place-items: center;
+}
+.wheel-hub img { width: 68%; }
+.wheel-actions { min-height: 80px; display: grid; align-content: center; }
+.wheel-actions .vault-replay { line-height: 18px; }
+.wheel-result { font-size: 15px; font-weight: 600; margin: 15px 0 12px; }
+.arcade-wheel:has(.vault-burst) .wheel-result { color: #ffdd88; }
+.arcade-wheel .vault-burst { z-index: 1; }
+.arcade-wheel button[aria-disabled=true] { cursor: wait; filter: saturate(.55); }
