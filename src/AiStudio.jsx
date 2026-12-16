@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { GEMINI_MODEL, loadApiKey, saveApiKey, streamGemini, describeGeminiError } from './ai/gemini'
+import { streamGemini, describeGeminiError } from './ai/gemini'
 
 const GREETING =
-  "Hey - I'm your **AI Studio** agent at the Promofy AI Lab ✦\n\nTell me what you're promoting and I'll draft it for you: taglines, social posts, push notifications, email hooks or a full campaign idea."
+  "What would you like players to do next? Pick a starting point or tell me about your audience and goal."
 
 const CHIPS = [
-  'Instagram post for the Winter Arcade District',
-  '3 push notifications for Jackpot Vault',
-  'Punchy tagline for a holiday reward drop',
-  'Campaign idea for Game Studio',
-  'Email subject lines for Spark Portal',
+  ['Convert visitors', 'How could a Spark mini-game turn first-time visitors into registered players?'],
+  ['Build a predictor', 'Design a free weekend prediction game with a leaderboard and clear tie-break rules.'],
+  ['Plan a mission', 'Plan a seven-day mission for new members. What reward and retention metric would you use?'],
+  ['Compare segments', 'How would you adapt the same winter challenge for new and returning players using AI Suite?'],
 ]
 
 let seq = 0
@@ -106,9 +105,6 @@ function RichText({ text }) {
   )
 }
 
-const maskKey = (k) => (k.length <= 8 ? '••••' : `••••${k.slice(-4)}`)
-const modelLabel = (m) => m.replace(/^gemini-/, '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-
 /* ------------------------------------------------------------------ */
 /* AI Studio panel - the AI Lab agent (Gemini powered)                 */
 /* ------------------------------------------------------------------ */
@@ -122,9 +118,6 @@ export default function AiStudio({ active, shared }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [apiKey, setApiKey] = useState(() => loadApiKey())
-  const [keyOpen, setKeyOpen] = useState(false)
-  const [keyDraft, setKeyDraft] = useState('')
   const [copiedId, setCopiedId] = useState(null)
 
   const abortRef = useRef(null)
@@ -145,7 +138,6 @@ export default function AiStudio({ active, shared }) {
       wasActive.current = true
       setOpen(true)
       setError('')
-      if (!loadApiKey()) setKeyOpen(true)
     }
     if (!active) wasActive.current = false
   }, [active])
@@ -153,7 +145,7 @@ export default function AiStudio({ active, shared }) {
   useEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [messages, error, keyOpen])
+  }, [messages, error])
 
   useEffect(() => () => { abortRef.current?.abort() }, [])
 
@@ -170,12 +162,6 @@ export default function AiStudio({ active, shared }) {
   const send = useCallback(async (raw) => {
     const text = (raw ?? input).trim()
     if (!text || busy) return
-    const key = loadApiKey()
-    if (!key) {
-      setKeyOpen(true)
-      setError('Add your Gemini API key to wake up the AI Studio agent.')
-      return
-    }
     const history = messages
       .filter((m) => m.id !== 'hello' && m.text && !m.streaming)
       .slice(-12)
@@ -190,7 +176,6 @@ export default function AiStudio({ active, shared }) {
     abortRef.current = ctrl
     try {
       await streamGemini({
-        apiKey: key,
         history,
         prompt: text,
         signal: ctrl.signal,
@@ -224,18 +209,6 @@ export default function AiStudio({ active, shared }) {
     setTimeout(() => setCopiedId((c) => (c === id ? null : c)), 1800)
   }, [])
 
-  const commitKey = (e) => {
-    e?.preventDefault?.()
-    const k = keyDraft.trim().replace(/^["']|["']$/g, '')
-    if (!k) return
-    saveApiKey(k)
-    setApiKey(k)
-    setKeyDraft('')
-    setKeyOpen(false)
-    setError('')
-    setTimeout(focusInput, 60)
-  }
-
   if (!active) return null
 
   const hasChat = messages.length > 1
@@ -258,25 +231,14 @@ export default function AiStudio({ active, shared }) {
               <div className="ai-id-text">
                 <p className="ai-eyebrow">
                   Promofy AI Lab
-                  <span className={`ai-status ${apiKey ? 'is-on' : ''}`} aria-hidden="true" />
+                  <span className={`ai-status ${busy ? 'is-on' : ''}`} aria-hidden="true" />
                 </p>
                 <h3>
                   AI Studio
-                  <span className="ai-model">{modelLabel(GEMINI_MODEL)}</span>
                 </h3>
               </div>
             </div>
             <div className="ai-head-actions">
-              <button
-                type="button"
-                className={`ai-icon-btn ${keyOpen ? 'is-active' : ''}`}
-                onClick={() => setKeyOpen((v) => !v)}
-                aria-label="Gemini API key"
-                aria-pressed={keyOpen}
-                title="Gemini API key"
-              >
-                Key
-              </button>
               <button type="button" className="ai-icon-btn" onClick={reset} aria-label="New chat" title="New chat">
                 <NewChatIcon />
               </button>
@@ -285,31 +247,6 @@ export default function AiStudio({ active, shared }) {
               </button>
             </div>
           </header>
-
-          {keyOpen && (
-            <form className="ai-key" onSubmit={commitKey}>
-              <p>
-                {apiKey ? (
-                  <>Connected with key <strong>{maskKey(apiKey)}</strong>. Paste a new key to switch.</>
-                ) : (
-                  <>Paste a Gemini API key to start generating. You can also set <code>VITE_GEMINI_API_KEY</code> in <code>.env.local</code>.</>
-                )}
-              </p>
-              <div className="ai-key-row">
-                <input
-                  type="password"
-                  value={keyDraft}
-                  onChange={(e) => setKeyDraft(e.target.value)}
-                  placeholder="AIza…"
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-label="Gemini API key"
-                />
-                <button type="submit" className="ai-key-save" disabled={!keyDraft.trim()}>Save</button>
-              </div>
-              <p className="ai-key-note">Stored in this browser only · free key at aistudio.google.com/apikey</p>
-            </form>
-          )}
 
           <div className="ai-messages" ref={scrollRef} role="log" aria-live="polite">
             {messages.map((m) => (
@@ -341,9 +278,9 @@ export default function AiStudio({ active, shared }) {
 
           {!hasChat && (
             <div className="ai-chips" aria-label="Prompt suggestions">
-              {CHIPS.map((c) => (
-                <button key={c} type="button" className="ai-chip" onClick={() => send(c)} disabled={busy}>
-                  {c}
+              {CHIPS.map(([label, prompt]) => (
+                <button key={label} title={prompt} type="button" className="ai-chip" onClick={() => send(prompt)} disabled={busy}>
+                  {label}
                 </button>
               ))}
             </div>
@@ -366,8 +303,7 @@ export default function AiStudio({ active, shared }) {
                   send()
                 }
               }}
-              placeholder={apiKey ? 'Ask for a tagline, social post or campaign…' : 'Add your Gemini API key to start…'}
-              aria-label="Message AI Studio"
+              placeholder="Ask about missions, rewards or player journeys…"
               maxLength={2000}
             />
             {busy ? (
@@ -380,7 +316,7 @@ export default function AiStudio({ active, shared }) {
               </button>
             )}
           </form>
-          <p className="ai-foot">AI can make mistakes - double-check promo codes &amp; claims.</p>
+          <p className="ai-foot">AI suggestions may need review. Avoid sharing player data.</p>
         </section>
       )}
     </>
