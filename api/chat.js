@@ -39,7 +39,7 @@ export async function chat(req, res, env) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415)
   if (!env.GEMINI_API_KEY?.trim()) return fail(503)
   if (Number(req.headers['content-length']) > 65536) return fail(413)
-  if (limited(req.socket.remoteAddress)) return fail(429)
+  if (limited(req.ip ?? req.socket.remoteAddress)) return fail(429)
 
   let contents
   try {
